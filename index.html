@@ -76,6 +76,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .sync{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--muted);margin:12px 0 0;text-align:center}
 .sync i{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
 .sync.ok i{background:var(--under)}.sync.wait i{background:var(--gold)}
+.share{width:100%;margin-top:12px}
+.shn{font-size:13px;line-height:1.4;color:var(--muted);text-align:center;margin:8px 0 0}
+.shn.ok{color:var(--under);font-weight:800}
 
 .col{display:grid;gap:16px;align-content:start}
 .words{padding:14px 16px 16px}
@@ -205,6 +208,8 @@ tfoot td{font-weight:800;font-size:18px;border-bottom:0}
     <div class="walk" id="walk" hidden><p class="wl" id="wTo"></p><h3 id="wT"></h3><p id="wD"></p><p class="ws" id="wS"></p></div>
     <button class="go" id="go" type="button">Next hole</button>
     <p class="sync" id="sync"><i></i><span id="syncT">Scores save as you go</span></p>
+    <button class="pill share" id="share" type="button">Send the card to the group</button>
+    <p class="shn" id="shn">Phones don't share scores by themselves. One person keeps score and sends the card after each pub. Tap the link to load it on your phone.</p>
    </section>
    <section class="card words" aria-label="Secret words">
     <h2 id="wTitle">Secret words</h2>
@@ -303,6 +308,21 @@ const R=$('reset'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let st=clone(DEF),cur=0,res=[],undo=null,armed=0,peekI=-1,peekT=0,shown={},cArm=-1,cT=0;
 
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+/* the group link: carries names, pubs and scores; opening it fills this phone's card */
+const PUB='https://dxnking.github.io/pubgolf/';
+function enc(s){const j=JSON.stringify({v:1,n:s.names,p:s.pubs,s:s.s.map(r=>r.join('.'))});return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){try{const o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));const d={names:o.n,pubs:o.p,s:(o.s||[]).map(r=>String(r).split('.'))};return ok(d)?tidy(d):null}catch(e){return null}}
+function fromLink(){
+ const m=location.hash.match(/card=([\w-]+)/);if(!m)return 0;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ const d=dec(m[1]);if(!d)return -1;
+ let n=0;
+ d.names.forEach((v,i)=>{if(v.trim()&&v!==st.names[i]){st.names[i]=v;n++}});
+ d.pubs.forEach((v,i)=>{if(v.trim()&&v!==st.pubs[i]){st.pubs[i]=v;n++}});
+ d.s.forEach((r,i)=>r.forEach((v,k)=>{if(v!==''&&v!==st.s[i][k]){st.s[i][k]=v;n++}}));
+ if(n){st.at=Date.now();saveLocal()}
+ return n?1:2;
+}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY));return ok(d)?tidy(d):null}catch(e){return null}}
 
 function build(){
@@ -501,6 +521,12 @@ $('wrows').addEventListener('click',e=>{
   st.k[j]=Math.max(0,Math.min(9,st.k[j]+(+b.dataset.d)));changed();
  }
 });
+$('share').addEventListener('click',async()=>{
+ const url=PUB+'#card='+enc(st),text='Pub golf card: '+$('leader').textContent+' Tap to load it:',sh=$('shn');
+ if(navigator.share){try{await navigator.share({title:'12 pubs of Christmas',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+' '+url);sh.className='shn ok';sh.textContent='Link copied. Paste it in the group chat.'}
+ catch(e){prompt('Copy this link into the group chat',url)}
+});
 $('rv').addEventListener('click',e=>{if(e.target.id==='rvb'){shown[Math.floor(cur/3)]=1;renderWords()}});
 $('prev').addEventListener('click',()=>setCur(cur-1));
 $('next').addEventListener('click',()=>setCur(cur+1));
@@ -519,10 +545,14 @@ R.addEventListener('click',()=>{
 
 /* start */
 st=loadLocal()||tidy(clone(DEF));
+const got=fromLink();
 build();
 let c=-1;try{c=parseInt(localStorage.getItem(CK),10)}catch(e){}
-cur=c>=0&&c<N?c:firstOpen();
+cur=got!==1&&c>=0&&c<N?c:firstOpen();
 calc();renderNow();
+function linkNote(g){if(!g)return;const sh=$('shn');sh.className='shn'+(g>0?' ok':'');sh.textContent=g===1?'Card loaded from the group link at '+hhmm(Date.now())+'.':g===2?'You already had everything on that card.':'That link didn\'t work. Ask for a fresh one.'}
+linkNote(got);
+addEventListener('hashchange',()=>{const g=fromLink();if(!g)return;if(g===1){patch();calc();setCur(firstOpen());queue()}linkNote(g);$('now').scrollIntoView({block:'start'})});
 connect();
 }
 </script>
