@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>12 pubs of Christmas</title>
-<meta name="claude:search" content="A Christmas pub golf scorecard for three players, themed on the Twelve Days of Christmas: four pubs, three holes each, with a festive drink and a par for every hole. A big current-hole panel lets players tap plus and minus to log sips on a phone, and the card totals scores against par, names the leader and keeps scores between visits. Walk challenges between pubs win or lose a stroke. Red and pine-green golf scorecard with a snowy flag illustration, plus house rules, hazards and bonuses. Also called a pub crawl game or drinking golf card.">
+<meta name="claude:search" content="A Christmas pub golf scorecard for three players, themed on the Twelve Days of Christmas: four pubs, three holes each, with a festive drink and a par for every hole. Players tap plus and minus to log sips on a phone; the card totals scores against par, names the leader and keeps scores between visits. Walk challenges between pubs and a secret word game in each pub win or lose strokes. Red and pine-green golf scorecard with a snowy flag. Also called a pub crawl game or drinking golf card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -77,6 +77,25 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .sync i{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
 .sync.ok i{background:var(--under)}.sync.wait i{background:var(--gold)}
 
+.col{display:grid;gap:16px;align-content:start}
+.words{padding:14px 16px 16px}
+.words h2{font:700 28px/1.1 "Mountains of Christmas","Georgia",serif;color:var(--redt);margin:0}
+.wi{font-size:14px;color:var(--muted);margin:4px 0 6px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.peek{display:block;width:100%;min-height:52px;border-radius:12px;border:2px dashed var(--line);background:var(--tint);color:var(--ink);text-align:left;padding:6px 12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.peek small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.peek b{display:block;font-size:16px;line-height:1.2}
+.peek.on{border-style:solid;border-color:var(--gold);background:var(--hi)}
+.peek.on b{font-size:24px;color:var(--redt)}
+.caught{background:none;border:0;color:var(--redt);font-size:14px;font-weight:800;text-decoration:underline;padding:0;min-height:36px}
+.sn{display:flex;align-items:center;gap:6px}
+.sn .st{width:44px;height:44px;font-size:24px}
+.sn span{min-width:3.4em;text-align:center;line-height:1.1}
+.sn b{display:block;font-size:22px}
+.sn small{font-size:12px;color:var(--muted);font-weight:700}
+.rv{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.rv p{margin:6px 0 0;font-size:15px}
+.rv .pill{width:100%}
 .sheet{padding:4px 0 16px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
@@ -109,7 +128,6 @@ tfoot td{font-weight:800;font-size:18px;border-bottom:0}
 .rules li{margin-bottom:10px;max-width:60ch}
 .rules b{color:var(--gold)}
 
-@media(min-width:861px){.now{position:sticky;top:16px}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}}
 @media(max-width:520px){
@@ -170,6 +188,7 @@ tfoot td{font-weight:800;font-size:18px;border-bottom:0}
 <main class="band">
  <div class="wrap">
   <div class="grid">
+   <div class="col">
    <section class="card now" id="now" aria-label="Current hole">
     <div class="nav">
      <button class="arrow" id="prev" type="button" aria-label="Previous hole">‹</button>
@@ -187,6 +206,13 @@ tfoot td{font-weight:800;font-size:18px;border-bottom:0}
     <button class="go" id="go" type="button">Next hole</button>
     <p class="sync" id="sync"><i></i><span id="syncT">Scores save as you go</span></p>
    </section>
+   <section class="card words" aria-label="Secret words">
+    <h2 id="wTitle">Secret words</h2>
+    <p class="wi">Use one phone for this. Tap your own name, read your word, tap again to hide it. Never peek at anyone else's.</p>
+    <div id="wrows"></div>
+    <div class="rv" id="rv" hidden></div>
+   </section>
+   </div>
    <section class="card sheet" aria-label="Scorecard">
     <div class="scroll"><table id="card"></table></div>
     <div class="foot">
@@ -227,6 +253,14 @@ tfoot td{font-weight:800;font-size:18px;border-bottom:0}
      <li>Take bonuses off the score of the hole you're on.</li>
     </ul>
    </div>
+   <div>
+    <h2>Secret words</h2>
+    <ul>
+     <li>Everyone gets a new secret word at each pub. Slip it into conversation without anyone noticing and add a sneak.</li>
+     <li>Think someone just used theirs? Call "Secret word: …!" Get it right and they take <b>+2</b> on the hole they're on and draw a new word. Get it wrong and you take <b>+1</b>.</li>
+     <li>On the last hole at each pub, reveal everyone's words. Each sneak takes <b>−1</b> off your score on that hole, up to 3.</li>
+    </ul>
+   </div>
   </section>
  </div>
 </main>
@@ -251,20 +285,22 @@ const C=[
  {t:'Name that Christmas film',d:'Take turns naming one. No repeats and five seconds each. Hesitate and you\'re out. Last one standing wins, first out comes last.'},
  {t:'Cracker joke-off',d:'Everyone tells their best bad Christmas cracker joke. On three, point at the one that got the biggest groan, never your own. Most points wins.'}
 ];
-const N=H.length,P=N/3,PL=[0,1,2];
+const WORDS=['tinsel','sprout','reindeer','chimney','mistletoe','eggnog','nutcracker','sleigh','bauble','gingerbread','snowman','stocking','turkey','cracker','elf','wreath','chestnut','igloo','penguin','pantomime','pineapple','giraffe','trampoline','moustache','submarine','flamingo','lasagne','tractor','Bluetooth','kebab','llama','wombat','hovercraft','avocado','spreadsheet','ferret','origami','trombone','volcano','dinosaur','pyjamas','marmalade','hedgehog','cappuccino','tortoise','yodel','satsuma','jacuzzi','walrus','Zumba'];
+const N=H.length,P=N/3,PL=[0,1,2],WN=P*3;
 const KEY='pubgolf-12pubs-london-18dec',CK=KEY+'-hole';
-const DEF={names:['Dan','Sarah','Emily'],pubs:['The Cross Keys','The Lamb and Flag','The Salisbury','The Harp'],s:PL.map(()=>Array(N).fill(''))};
+const DEF={names:['Dan','Sarah','Emily'],pubs:['The Cross Keys','The Lamb and Flag','The Salisbury','The Harp'],s:PL.map(()=>Array(N).fill('')),w:Array(WN).fill(''),k:Array(WN).fill(0)};
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ok=d=>!!d&&Array.isArray(d.names)&&d.names.length===3&&Array.isArray(d.pubs)&&d.pubs.length===P&&Array.isArray(d.s)&&d.s.length===3&&d.s.every(r=>Array.isArray(r)&&r.length===N);
-const tidy=d=>{d.names=d.names.map(v=>v==null?'':String(v));d.pubs=d.pubs.map(v=>v==null?'':String(v));d.s=d.s.map(r=>r.map(v=>v==null?'':String(v)));d.at=+d.at||0;return d};
+const tidy=d=>{d.names=d.names.map(v=>v==null?'':String(v));d.pubs=d.pubs.map(v=>v==null?'':String(v));d.s=d.s.map(r=>r.map(v=>v==null?'':String(v)));d.w=Array.isArray(d.w)&&d.w.length===WN?d.w.map(v=>v==null?'':String(v)):Array(WN).fill('');d.k=Array.isArray(d.k)&&d.k.length===WN?d.k.map(v=>Math.max(0,Math.min(9,+v||0))):Array(WN).fill(0);d.at=+d.at||0;return d};
+const pubName=i=>st.pubs[i].trim()||`Pub ${i+1}`;
 const fmt=d=>d===0?'Par':d>0?'+'+d:'−'+(-d);
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
 const nm=i=>st.names[i].trim()||`Player ${i+1}`;
 const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const R=$('reset'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let st=clone(DEF),cur=0,res=[],undo=null,armed=0;
+let st=clone(DEF),cur=0,res=[],undo=null,armed=0,peekI=-1,peekT=0,shown={},cArm=-1,cT=0;
 
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY));return ok(d)?tidy(d):null}catch(e){return null}}
@@ -278,6 +314,7 @@ function build(){
  const par=H.reduce((a,x)=>a+x.p,0);
  h+=`</tbody><tfoot><tr><td>Total</td><td class="par">${par}</td>${PL.map(i=>`<td id="t${i}">–</td>`).join('')}</tr><tr><td>To par</td><td></td>${PL.map(i=>`<td class="diff" id="d${i}">–</td>`).join('')}</tr></tfoot>`;
  $('card').innerHTML=h;
+ $('wrows').innerHTML=PL.map(i=>`<div class="wr"><div><button class="peek" id="pk${i}" data-i="${i}" type="button"><small></small><b></b></button><button class="caught" id="ct${i}" data-c="${i}" type="button"></button></div><div class="sn"><button class="st" type="button" data-k="${i}" data-d="-1" aria-label="One sneak less for player ${i+1}">−</button><span><b id="kn${i}">0</b><small>sneaks</small></span><button class="st" type="button" data-k="${i}" data-d="1" aria-label="One sneak more for player ${i+1}">+</button></div></div>`).join('');
  $('players').innerHTML=PL.map(i=>`<div class="pl"><span class="nm" id="nm${i}"></span><button class="st" type="button" id="m${i}" data-i="${i}" data-d="-1">−</button><span class="val" id="v${i}" aria-live="polite"></span><button class="st" type="button" id="a${i}" data-i="${i}" data-d="1">+</button><span class="tp"><b id="tp${i}">–</b><small id="th${i}"></small></span></div>`).join('');
 }
 function patch(){
@@ -336,6 +373,32 @@ function renderNow(){
  });
  document.querySelectorAll('tr.cur').forEach(r=>r.classList.remove('cur'));
  $('r'+cur).classList.add('cur');
+ renderWords();
+}
+function draw(p,avoid){
+ const used=new Set(PL.map(j=>st.w[p*3+j]).concat(avoid||[]));
+ const pool=WORDS.filter(w=>!used.has(w));
+ let r=Math.random();
+ try{const a=new Uint32Array(1);crypto.getRandomValues(a);r=a[0]/4294967296}catch(e){}
+ return pool[Math.floor(r*pool.length)];
+}
+function renderWords(){
+ const p=Math.floor(cur/3);
+ $('wTitle').textContent=`Secret words · ${pubName(p)}`;
+ PL.forEach(i=>{
+  const j=p*3+i,b=$('pk'+i),on=peekI===i;
+  b.className='peek'+(on?' on':'');
+  b.querySelector('small').textContent=on?`${nm(i)}, your word is`:nm(i);
+  b.querySelector('b').textContent=on?st.w[j]:'Tap to see your word';
+  b.setAttribute('aria-label',on?`${nm(i)}: ${st.w[j]}. Tap to hide`:`Show ${nm(i)}'s secret word`);
+  $('kn'+i).textContent=st.k[j];
+  $('ct'+i).textContent=cArm===i?'Tap again for a new word':'Caught? New word';
+ });
+ const rv=$('rv');
+ rv.hidden=cur%3!==2;
+ if(rv.hidden)return;
+ if(!shown[p]){rv.innerHTML='<button class="pill" id="rvb" type="button">Reveal everyone\'s words</button><p>Last hole here. Each sneak takes 1 off your score on this hole, up to 3.</p>';return}
+ rv.innerHTML='<p><b>Words at this pub</b></p>'+PL.map(i=>{const j=p*3+i;return `<p>${esc(nm(i))}: <b>${esc(st.w[j]||'never drawn')}</b> · ${st.k[j]} sneak${st.k[j]===1?'':'s'}, take ${Math.min(3,st.k[j])} off</p>`}).join('');
 }
 function setCur(k){cur=Math.max(0,Math.min(N-1,k));try{localStorage.setItem(CK,String(cur))}catch(e){}renderNow()}
 function firstOpen(){for(let k=0;k<N;k++)if(PL.some(i=>num(st.s[i][k])==null))return k;return N-1}
@@ -344,8 +407,8 @@ function changed(){st.at=Date.now();saveLocal();calc();renderNow();queue()}
 /* saving: every change goes to this phone straight away, and to the Claude account when connected */
 const S=$('sync');
 function show(cls,txt){S.className='sync'+(cls?' '+cls:'');$('syncT').textContent=txt}
-const toDoc=s=>({v:1,names:s.names.slice(),pubs:s.pubs.slice(),s0:s.s[0].slice(),s1:s.s[1].slice(),s2:s.s[2].slice(),at:s.at||Date.now()});
-const fromDoc=o=>{if(!o)return null;const d={names:o.names,pubs:o.pubs,s:[o.s0,o.s1,o.s2],at:o.at};return ok(d)?tidy(d):null};
+const toDoc=s=>({v:1,names:s.names.slice(),pubs:s.pubs.slice(),s0:s.s[0].slice(),s1:s.s[1].slice(),s2:s.s[2].slice(),w:s.w.slice(),k:s.k.slice(),at:s.at||Date.now()});
+const fromDoc=o=>{if(!o)return null;const d={names:o.names,pubs:o.pubs,s:[o.s0,o.s1,o.s2],w:o.w,k:o.k,at:o.at};return ok(d)?tidy(d):null};
 let ref=null,ready=false,busy=false,dirty=false,ro=false,tmr=0;
 function queue(){
  if(!ref||ro){show('','Saved on this phone');return}
@@ -418,6 +481,27 @@ $('players').addEventListener('click',e=>{
  st.s[i][cur]=v;$(`s${i}-${cur}`).value=v;
  changed();
 });
+$('wrows').addEventListener('click',e=>{
+ const p=Math.floor(cur/3),b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('peek')){
+  const i=+b.dataset.i,j=p*3+i;
+  clearTimeout(peekT);
+  if(peekI===i){peekI=-1;renderWords();return}
+  if(!st.w[j]){st.w[j]=draw(p);changed()}
+  peekI=i;renderWords();
+  peekT=setTimeout(()=>{peekI=-1;renderWords()},6000);
+ }else if(b.classList.contains('caught')){
+  const i=+b.dataset.c,j=p*3+i;
+  clearTimeout(cT);
+  if(cArm!==i){cArm=i;renderWords();cT=setTimeout(()=>{cArm=-1;renderWords()},4000);return}
+  cArm=-1;if(peekI===i){clearTimeout(peekT);peekI=-1}
+  st.w[j]=draw(p,st.w[j]?[st.w[j]]:[]);changed();
+ }else if(b.dataset.k!=null){
+  const j=p*3+(+b.dataset.k);
+  st.k[j]=Math.max(0,Math.min(9,st.k[j]+(+b.dataset.d)));changed();
+ }
+});
+$('rv').addEventListener('click',e=>{if(e.target.id==='rvb'){shown[Math.floor(cur/3)]=1;renderWords()}});
 $('prev').addEventListener('click',()=>setCur(cur-1));
 $('next').addEventListener('click',()=>setCur(cur+1));
 $('go').addEventListener('click',()=>{
@@ -428,13 +512,13 @@ $('go').addEventListener('click',()=>{
 R.addEventListener('click',()=>{
  if(undo){st=undo;undo=null;R.textContent='Clear scores';patch();changed();return}
  if(!armed){armed=setTimeout(()=>{armed=0;R.textContent='Clear scores'},4000);R.textContent='Tap again to clear';return}
- clearTimeout(armed);armed=0;undo=clone(st);st.s=clone(DEF.s);patch();setCur(0);changed();
+ clearTimeout(armed);armed=0;undo=clone(st);st.s=clone(DEF.s);st.w=clone(DEF.w);st.k=clone(DEF.k);shown={};patch();setCur(0);changed();
  R.textContent='Undo clear';
  setTimeout(()=>{if(undo){undo=null;R.textContent='Clear scores'}},10000);
 });
 
 /* start */
-st=loadLocal()||clone(DEF);
+st=loadLocal()||tidy(clone(DEF));
 build();
 let c=-1;try{c=parseInt(localStorage.getItem(CK),10)}catch(e){}
 cur=c>=0&&c<N?c:firstOpen();
