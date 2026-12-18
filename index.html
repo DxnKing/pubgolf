@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 pubs of Christmas</title>
+<meta name="claude:search" content="A Christmas pub golf scorecard for three players, themed on the Twelve Days of Christmas: four pubs, three holes each, with a festive drink and a par for every hole. A big current-hole panel lets players tap plus and minus to log sips on a phone, and the card totals scores against par, names the leader and keeps scores between visits. Walk challenges between pubs win or lose a stroke. Red and pine-green golf scorecard with a snowy flag illustration, plus house rules, hazards and bonuses. Also called a pub crawl game or drinking golf card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#0f4a35,#06231a);
+--red:light-dark(#b3121f,#6f0c15);
+--redt:light-dark(#b3121f,#ff8a92);
+--card:light-dark(#ffffff,#0e2b21);
+--ink:light-dark(#1b1b1b,#f3efe6);
+--muted:light-dark(#5d5d5d,#b6c2bb);
+--line:light-dark(#e2ded6,#27483c);
+--tint:light-dark(#eaf3ee,#143428);
+--hi:light-dark(#fff4d6,#22412f);
+--gold:#f2c14e;
+--under:light-dark(#0b7a4b,#62d6a0);
+--over:light-dark(#b3121f,#ff8a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:12px}
+body{background:var(--bg);color:#fff;font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding-block:clamp(20px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+h1{font:700 clamp(40px,6vw,52px)/1.05 "Mountains of Christmas","Georgia",serif;margin:0 0 8px}
+.sub{font-weight:800;margin:0;font-size:17px}
+.lead{display:inline-block;margin:14px 0 0;background:#fff;color:#7a0c15;padding:10px 16px;border-radius:999px;font-weight:800}
+.hero svg{display:block;width:100%;height:auto;max-height:280px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.card{background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+input{font-family:inherit;color:var(--ink);background:transparent}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.now{padding:14px 16px 16px}
+.nav{display:flex;align-items:center;gap:8px}
+.where{flex:1;text-align:center;line-height:1.3}
+.where b{display:block;font-size:16px}
+.where span{font-size:14px;color:var(--muted);font-weight:700}
+.arrow{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:26px;font-weight:800;line-height:1;padding:0}
+.arrow:disabled{opacity:.3;cursor:default}
+.day{font:700 26px/1.1 "Mountains of Christmas","Georgia",serif;color:var(--redt);margin:14px 0 2px;text-align:center}
+.drink{font-size:26px;font-weight:800;line-height:1.15;margin:0;text-align:center}
+.dnote{color:var(--muted);margin:2px 0 0;text-align:center;font-size:15px}
+.dnote:empty{display:none}
+.parl{text-align:center;margin:10px 0 8px}
+.parl span{display:inline-block;background:var(--red);color:#fff;font-weight:800;padding:3px 14px;border-radius:999px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 48px 50px 48px 58px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.nm{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--tint);color:var(--ink);font-size:28px;font-weight:800;line-height:1;padding:0}
+.st:active{transform:scale(.93)}
+.val{text-align:center;font-size:30px;font-weight:800;line-height:1}
+.val.e{color:var(--muted)}.val.u{color:var(--under)}.val.o{color:var(--over)}
+.tp{text-align:right;line-height:1.15}
+.tp b{display:block;font-size:19px}
+.tp b.u{color:var(--under)}.tp b.o{color:var(--over)}
+.tp small{font-size:13px;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0;text-align:center}
+.walk{margin-top:12px;padding:12px 14px;border:2px dashed var(--gold);border-radius:14px;background:var(--hi)}
+.walk p{margin:0}
+.wl{font-size:14px;font-weight:700;color:var(--muted)}
+.walk h3{font:700 26px/1.1 "Mountains of Christmas","Georgia",serif;color:var(--redt);margin:2px 0 4px}
+.ws{font-weight:800;margin-top:6px!important}
+.wnote{margin:0 0 6px;text-align:center;font-size:14px;font-weight:700;color:var(--redt)}
+.wk{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.go{display:block;width:100%;margin-top:12px;min-height:52px;border-radius:14px;border:0;background:var(--red);color:#fff;font-size:17px;font-weight:800}
+.sync{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--muted);margin:12px 0 0;text-align:center}
+.sync i{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.sync.ok i{background:var(--under)}.sync.wait i{background:var(--gold)}
+
+.sheet{padding:4px 0 16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 5px;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:14px}
+th:last-child,td:last-child{padding-right:14px}
+th{font-size:14px;color:var(--muted);font-weight:700}
+.pick{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;padding:2px 0;color:inherit;font-size:16px}
+.pick b{display:block;line-height:1.25}
+.pick small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+tr.cur td{background:var(--hi)}
+tr.cur .pick b{color:var(--redt)}
+.par{font-weight:800;color:var(--redt)}
+.pub td{background:var(--tint);padding-top:10px}
+.pub label{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.pub input{width:100%;font-size:19px;font-weight:800;border:0;border-bottom:2px dashed var(--line);padding:4px 0;min-height:40px}
+thead input{width:4.2em;height:40px;font-size:16px;font-weight:800;text-align:center;border:0;border-bottom:2px dashed var(--line);padding:0}
+.sc{width:2.8em;height:44px;font-size:18px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0}
+.sc.u{border-color:var(--under);color:var(--under)}
+.sc.o{border-color:var(--over);color:var(--over)}
+tfoot td{font-weight:800;font-size:18px;border-bottom:0}
+.diff.u{color:var(--under)}.diff.o{color:var(--over)}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 14px 0}
+.note{color:var(--muted);font-size:14px;margin:0;flex:1 1 220px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--redt);background:transparent;color:var(--redt);font-size:15px;font-weight:800}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px;margin-top:36px}
+.rules h2{font:700 32px/1.1 "Mountains of Christmas","Georgia",serif;margin:0 0 10px;color:var(--gold)}
+.rules ul{margin:0;padding-left:18px}
+.rules li{margin-bottom:10px;max-width:60ch}
+.rules b{color:var(--gold)}
+
+@media(min-width:861px){.now{position:sticky;top:16px}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}}
+@media(max-width:520px){
+ .band{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+ .top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ h1{font-size:40px}
+ .sub{font-size:15px}
+ .now{padding:12px 12px 14px}
+ th,td{padding:6px 3px}
+ th:first-child,td:first-child{padding-left:10px}
+ th:last-child,td:last-child{padding-right:10px}
+ thead input{width:3.4em}
+ .sc{width:2.5em}
+ .pick b{font-size:15px}
+ .pick .nt{display:none}
+}
+@media(prefers-reduced-motion:reduce){.st:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap hero">
+  <div>
+   <h1>12 pubs of Christmas</h1>
+   <p class="sub">Pub golf · Friday 18 December · 4 pubs, 12 holes, par 33</p>
+   <p class="lead" id="leader">Nobody has teed off yet.</p>
+  </div>
+  <svg viewBox="0 0 360 220" role="img" aria-label="A snowy green with a golf flag, two Christmas trees, a pint and a mug of mulled wine">
+   <circle cx="300" cy="44" r="20" fill="#fff4cf"/>
+   <g fill="#fff" opacity=".75"><circle cx="28" cy="28" r="2.5"/><circle cx="92" cy="62" r="2"/><circle cx="150" cy="24" r="3"/><circle cx="218" cy="52" r="2"/><circle cx="252" cy="18" r="2.5"/><circle cx="342" cy="96" r="2"/><circle cx="40" cy="104" r="2"/><circle cx="168" cy="92" r="2.5"/><circle cx="245" cy="104" r="2"/></g>
+   <path d="M0 160 Q90 118 200 150 T360 140 V220 H0Z" fill="#fff" opacity=".28"/>
+   <path d="M0 192 Q160 150 360 188 V220 H0Z" fill="#fbfbf8"/>
+   <path d="M0 208 Q180 186 360 208 V220 H0Z" fill="#e4e8eb"/>
+   <ellipse cx="128" cy="179" rx="20" ry="3" fill="#000" opacity=".12"/>
+   <g transform="translate(118 127) scale(.7)"><path d="M0 0 L16 24 H8 L22 44 H12 L28 66 H-28 L-12 44 H-22 L-8 24 H-16Z" fill="#1a6a4c"/><path d="M0 0 L16 24 H8 L22 44 H12 L28 66 H0Z" fill="#12513a"/><rect x="-4" y="66" width="8" height="8" fill="#5a3a22"/></g>
+   <ellipse cx="80" cy="183" rx="30" ry="4" fill="#000" opacity=".12"/>
+   <g transform="translate(70 108)"><path d="M0 0 L16 24 H8 L22 44 H12 L28 66 H-28 L-12 44 H-22 L-8 24 H-16Z" fill="#0f4a35"/><path d="M0 0 L16 24 H8 L22 44 H12 L28 66 H0Z" fill="#0a3427"/><path d="M-16 24 L-8 24 L-6 28 L-12 28Z M-22 44 L-12 44 L-10 48 L-18 48Z M-28 66 L-12 66 L-12 62Z" fill="#fff" opacity=".9"/><rect x="-4" y="66" width="8" height="8" fill="#5a3a22"/><path d="M0 -9 L2.6 -3 L9 -3 L4 1 L6 7 L0 3.4 L-6 7 L-4 1 L-9 -3 L-2.6 -3Z" fill="#f2c14e"/></g>
+   <ellipse cx="200" cy="172" rx="14" ry="4" fill="#1b1b1b"/>
+   <line x1="200" y1="172" x2="200" y2="72" stroke="#e7e2d6" stroke-width="3"/>
+   <path d="M202 74 L248 88 L202 102Z" fill="#f2c14e"/>
+   <path d="M202 88 L248 88 L202 102Z" fill="#d9a43a"/>
+   <text x="207" y="93" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="13" fill="#7a0c15">12</text>
+   <circle cx="200" cy="69" r="5" fill="#fff"/>
+   <ellipse cx="278" cy="177" rx="18" ry="3" fill="#000" opacity=".14"/>
+   <path d="M262 128 L286 128 L283 176 L265 176Z" fill="#e8a33d"/>
+   <path d="M276 128 L286 128 L283 176 L276 176Z" fill="#c98526"/>
+   <path d="M261 120 Q274 112 287 120 L286 130 L262 130Z" fill="#fffaf0"/>
+   <line x1="266" y1="134" x2="268" y2="170" stroke="#fff" stroke-width="2" opacity=".5"/>
+   <ellipse cx="318" cy="182" rx="20" ry="3" fill="#000" opacity=".14"/>
+   <path d="M330 154 q13 0 13 10 q0 10 -13 10" fill="none" stroke="#d9a43a" stroke-width="5"/>
+   <rect x="300" y="146" width="30" height="34" rx="4" fill="#f2c14e"/>
+   <rect x="318" y="146" width="12" height="34" rx="3" fill="#d9a43a"/>
+   <ellipse cx="315" cy="147" rx="15" ry="3.5" fill="#5a0b14"/>
+   <path d="M308 138 q-6 -8 0 -15 q6 -8 0 -15 M320 138 q-6 -8 0 -15 q6 -8 0 -15" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+  </svg>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <div class="grid">
+   <section class="card now" id="now" aria-label="Current hole">
+    <div class="nav">
+     <button class="arrow" id="prev" type="button" aria-label="Previous hole">‹</button>
+     <div class="where"><b id="nPub">Pub 1</b><span id="nHole">Hole 1 of 12</span></div>
+     <button class="arrow" id="next" type="button" aria-label="Next hole">›</button>
+    </div>
+    <p class="day" id="nDay">A partridge in a pear tree</p>
+    <p class="drink" id="nDrink">Pint of pear cider</p>
+    <p class="dnote" id="nNote"></p>
+    <p class="parl"><span>Par <b id="nPar">5</b></span></p>
+    <p class="wnote" id="wnote" hidden></p>
+    <div id="players"></div>
+    <p class="hint">Tap + to start at par, then count up or down. Add hazards, take off bonuses. Minus at 0 clears it.</p>
+    <div class="walk" id="walk" hidden><p class="wl" id="wTo"></p><h3 id="wT"></h3><p id="wD"></p><p class="ws" id="wS"></p></div>
+    <button class="go" id="go" type="button">Next hole</button>
+    <p class="sync" id="sync"><i></i><span id="syncT">Scores save as you go</span></p>
+   </section>
+   <section class="card sheet" aria-label="Scorecard">
+    <div class="scroll"><table id="card"></table></div>
+    <div class="foot">
+     <p class="note">Suggested Covent Garden route, about 15 minutes' walk end to end, finishing by Charing Cross. Tap a pub to rename it, or a hole to play it.</p>
+     <button class="pill" id="reset" type="button">Clear scores</button>
+    </div>
+   </section>
+  </div>
+  <section class="rules">
+   <div>
+    <h2>How it plays</h2>
+    <ul>
+     <li>Each hole is one drink. Your score is the number of sips it takes to finish. Under par is a birdie.</li>
+     <li>Three holes per pub, one for each day of Christmas, then walk to the next. Allow about an hour a pub.</li>
+     <li>Every walk between pubs has a challenge. The winner takes 1 off their first hole at the next pub, last place adds 1. A tie scores nothing.</li>
+     <li>Pub hasn't got the drink? The group agrees a swap of the same size and the par stays.</li>
+     <li>Free drop: a glass of water at every pub. It doesn't score, so have it.</li>
+     <li>Lowest total wins. Last place buys the chips on the way home.</li>
+    </ul>
+   </div>
+   <div>
+    <h2>Hazards</h2>
+    <ul>
+     <li><b>+2</b> Water hazard: any spill.</li>
+     <li><b>+1</b> Bah humbug: moaning about your drink.</li>
+     <li><b>+1</b> Saying the word "Christmas". Harder than it sounds.</li>
+     <li><b>+1</b> No Christmas jumper or hat, per pub.</li>
+     <li><b>+1</b> Bunker: a loo break in the middle of a hole.</li>
+     <li>Add hazards to the score of the hole you're on.</li>
+    </ul>
+   </div>
+   <div>
+    <h2>Bonuses</h2>
+    <ul>
+     <li><b>−1</b> Hole in one on a par 3 or 4.</li>
+     <li><b>−1</b> Bar staff say "Merry Christmas" before you do. Once a pub.</li>
+     <li><b>Mulled-igan</b> Once each: swap any drink for a soft drink and score par.</li>
+     <li>Take bonuses off the score of the hole you're on.</li>
+    </ul>
+   </div>
+  </section>
+ </div>
+</main>
+<script>
+{
+const H=[
+ {l:'A partridge in a pear tree',d:'Pint of pear cider',p:5},
+ {l:'Two turtle doves',d:'Gin and tonic',n:'a perfect pair',p:3},
+ {l:'Three French hens',d:'Pint of Kronenbourg',p:5},
+ {l:'Four calling birds',d:'Famous Grouse',n:'neat or with ginger',p:2},
+ {l:'Five gold rings',d:'Bucks Fizz',p:2},
+ {l:'Six geese a-laying',d:'Vodka and cranberry',n:'Grey Goose if you\'re flush',p:3},
+ {l:'Seven swans a-swimming',d:'Snowball',n:'Advocaat and lemonade, or a White Russian',p:3},
+ {l:'Eight maids a-milking',d:'Baileys on ice',p:2},
+ {l:'Nine ladies dancing',d:'Sambuca shot',p:1},
+ {l:'Ten lords a-leaping',d:'Jägerbomb',p:2},
+ {l:'Eleven pipers piping',d:'Piping hot mulled wine',p:4},
+ {l:'Twelve drummers drumming',d:'Tequila shot',n:'drum roll, please',p:1}
+];
+const C=[
+ {t:'Christmas bingo',d:'Spot a Christmas tree, a Santa hat, a wreath, some antlers and a Christmas jumper that isn\'t on one of you. Shout each one first to claim it. Most claimed at the next door wins.'},
+ {t:'Name that Christmas film',d:'Take turns naming one. No repeats and five seconds each. Hesitate and you\'re out. Last one standing wins, first out comes last.'},
+ {t:'Cracker joke-off',d:'Everyone tells their best bad Christmas cracker joke. On three, point at the one that got the biggest groan, never your own. Most points wins.'}
+];
+const N=H.length,P=N/3,PL=[0,1,2];
+const KEY='pubgolf-12pubs-london-18dec',CK=KEY+'-hole';
+const DEF={names:['Dan','Sarah','Emily'],pubs:['The Cross Keys','The Lamb and Flag','The Salisbury','The Harp'],s:PL.map(()=>Array(N).fill(''))};
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=d=>!!d&&Array.isArray(d.names)&&d.names.length===3&&Array.isArray(d.pubs)&&d.pubs.length===P&&Array.isArray(d.s)&&d.s.length===3&&d.s.every(r=>Array.isArray(r)&&r.length===N);
+const tidy=d=>{d.names=d.names.map(v=>v==null?'':String(v));d.pubs=d.pubs.map(v=>v==null?'':String(v));d.s=d.s.map(r=>r.map(v=>v==null?'':String(v)));d.at=+d.at||0;return d};
+const fmt=d=>d===0?'Par':d>0?'+'+d:'−'+(-d);
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+const nm=i=>st.names[i].trim()||`Player ${i+1}`;
+const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const R=$('reset'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st=clone(DEF),cur=0,res=[],undo=null,armed=0;
+
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY));return ok(d)?tidy(d):null}catch(e){return null}}
+
+function build(){
+ let h='<thead><tr><th>Hole</th><th>Par</th>'+st.names.map((n,i)=>`<th><input id="n${i}" maxlength="12" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(n)}"></th>`).join('')+'</tr></thead><tbody>';
+ H.forEach((x,k)=>{
+  if(k%3===0){const p=k/3;h+=`<tr class="pub"><td colspan="5"><label for="p${p}">Pub ${p+1} · days ${k+1} to ${k+3}</label><input id="p${p}" maxlength="40" autocomplete="off" value="${esc(st.pubs[p])}">${p?`<span class="wk">Walk challenge on the way: ${C[p-1].t}</span>`:''}</td></tr>`}
+  h+=`<tr id="r${k}"><td><button class="pick" type="button" data-k="${k}"><small>${k+1}. ${x.l}</small><b>${x.d}</b>${x.n?`<small class="nt">${x.n}</small>`:''}</button></td><td class="par">${x.p}</td>`+PL.map(i=>`<td><input class="sc" id="s${i}-${k}" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Hole ${k+1}, player ${i+1}" value="${esc(st.s[i][k])}"></td>`).join('')+'</tr>';
+ });
+ const par=H.reduce((a,x)=>a+x.p,0);
+ h+=`</tbody><tfoot><tr><td>Total</td><td class="par">${par}</td>${PL.map(i=>`<td id="t${i}">–</td>`).join('')}</tr><tr><td>To par</td><td></td>${PL.map(i=>`<td class="diff" id="d${i}">–</td>`).join('')}</tr></tfoot>`;
+ $('card').innerHTML=h;
+ $('players').innerHTML=PL.map(i=>`<div class="pl"><span class="nm" id="nm${i}"></span><button class="st" type="button" id="m${i}" data-i="${i}" data-d="-1">−</button><span class="val" id="v${i}" aria-live="polite"></span><button class="st" type="button" id="a${i}" data-i="${i}" data-d="1">+</button><span class="tp"><b id="tp${i}">–</b><small id="th${i}"></small></span></div>`).join('');
+}
+function patch(){
+ const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&e!==a&&e.value!==v)e.value=v};
+ st.names.forEach((n,i)=>set('n'+i,n));st.pubs.forEach((p,i)=>set('p'+i,p));
+ st.s.forEach((r,i)=>r.forEach((v,k)=>set(`s${i}-${k}`,v)));
+}
+function calc(){
+ res=PL.map(i=>{
+  let t=0,p=0,n=0;
+  H.forEach((x,k)=>{
+   const el=$(`s${i}-${k}`),v=num(st.s[i][k]);
+   el.classList.remove('u','o');
+   if(v==null)return;
+   t+=v;p+=x.p;n++;
+   if(v<x.p)el.classList.add('u');else if(v>x.p)el.classList.add('o');
+  });
+  return{t,d:t-p,n,i};
+ });
+ res.forEach(r=>{
+  $('t'+r.i).textContent=r.n?r.t:'–';
+  const d=$('d'+r.i);
+  d.className='diff'+(r.n?(r.d<0?' u':r.d>0?' o':''):'');
+  d.textContent=r.n?fmt(r.d):'–';
+ });
+ const live=res.filter(r=>r.n),L=$('leader');
+ if(!live.length){L.textContent='Nobody has teed off yet.';return}
+ const best=Math.min(...live.map(r=>r.d));
+ const top=live.filter(r=>r.d===best).map(r=>nm(r.i));
+ const holes=Math.max(...live.map(r=>r.n));
+ const done=res.every(r=>r.n===N);
+ L.textContent=(top.length>1?top.join(' and ')+(done?' tie':' share the lead'):top[0]+(done?' wins':' leads'))+' at '+(best===0?'level par':fmt(best))+(done?'.':` after ${holes} hole${holes>1?'s':''}.`);
+}
+function renderNow(){
+ const x=H[cur],p=Math.floor(cur/3),pub=i=>st.pubs[i].trim()||`Pub ${i+1}`;
+ $('nPub').textContent=`Pub ${p+1} · ${pub(p)}`;
+ $('nHole').textContent=`Hole ${cur+1} of ${N}`;
+ $('nDay').textContent=x.l;$('nDrink').textContent=x.d;$('nNote').textContent=x.n||'';$('nPar').textContent=x.p;
+ $('prev').disabled=cur===0;$('next').disabled=cur===N-1;
+ $('go').textContent=cur===N-1?'See the final card':cur%3===2?`Next pub: ${pub(p+1)}`:'Next hole';
+ const w=$('walk'),wn=$('wnote');
+ w.hidden=!(cur%3===2&&cur<N-1);
+ if(!w.hidden){const c=C[p];$('wTo').textContent=`Walk challenge on the way to ${pub(p+1)}`;$('wT').textContent=c.t;$('wD').textContent=c.d;$('wS').textContent=`Winner takes 1 off hole ${cur+2}. Last place adds 1. A tie scores nothing.`}
+ wn.hidden=!(cur%3===0&&cur>0);
+ if(!wn.hidden)wn.textContent=`${C[p-1].t} winner: take 1 off this hole. Last place: add 1.`;
+ PL.forEach(i=>{
+  const v=num(st.s[i][cur]),e=$('v'+i),r=res[i],t=$('tp'+i);
+  e.textContent=v==null?'–':v;
+  e.className='val'+(v==null?' e':v<x.p?' u':v>x.p?' o':'');
+  $('nm'+i).textContent=nm(i);
+  $('m'+i).setAttribute('aria-label',`One sip less for ${nm(i)}`);
+  $('a'+i).setAttribute('aria-label',`One sip more for ${nm(i)}`);
+  t.textContent=r&&r.n?fmt(r.d):'–';
+  t.className=r&&r.n?(r.d<0?'u':r.d>0?'o':''):'';
+  $('th'+i).textContent=r&&r.n?`thru ${r.n}`:'';
+ });
+ document.querySelectorAll('tr.cur').forEach(r=>r.classList.remove('cur'));
+ $('r'+cur).classList.add('cur');
+}
+function setCur(k){cur=Math.max(0,Math.min(N-1,k));try{localStorage.setItem(CK,String(cur))}catch(e){}renderNow()}
+function firstOpen(){for(let k=0;k<N;k++)if(PL.some(i=>num(st.s[i][k])==null))return k;return N-1}
+function changed(){st.at=Date.now();saveLocal();calc();renderNow();queue()}
+
+/* saving: every change goes to this phone straight away, and to the Claude account when connected */
+const S=$('sync');
+function show(cls,txt){S.className='sync'+(cls?' '+cls:'');$('syncT').textContent=txt}
+const toDoc=s=>({v:1,names:s.names.slice(),pubs:s.pubs.slice(),s0:s.s[0].slice(),s1:s.s[1].slice(),s2:s.s[2].slice(),at:s.at||Date.now()});
+const fromDoc=o=>{if(!o)return null;const d={names:o.names,pubs:o.pubs,s:[o.s0,o.s1,o.s2],at:o.at};return ok(d)?tidy(d):null};
+let ref=null,ready=false,busy=false,dirty=false,ro=false,tmr=0;
+function queue(){
+ if(!ref||ro){show('','Saved on this phone');return}
+ dirty=true;clearTimeout(tmr);tmr=setTimeout(flush,600);
+ if(ready)show('wait','Saving…');
+}
+async function flush(){
+ if(!ref||ro||busy||!dirty)return;
+ if(!ready){show('wait','Saved on this phone. Syncing once connected');return}
+ busy=true;dirty=false;
+ const body=toDoc(st);let wait=600;
+ try{await ref.set(body);if(!dirty)show('ok','Saved to your Claude account · '+hhmm(body.at))}
+ catch(e){
+  dirty=true;
+  if(/^(invalid_argument|not_granted|revoked|capability_)/.test(e?.code||'')){ro=true;show('','Saved on this phone')}
+  else{show('wait','Saved on this phone. Will sync when there’s signal');wait=8000}
+ }
+ busy=false;
+ if(dirty&&!ro){clearTimeout(tmr);tmr=setTimeout(flush,wait)}
+}
+function adopt(d){st=d;saveLocal();patch();calc();renderNow()}
+async function connect(){
+ const c=window.claude;
+ if(!c?.use){show('','Saved on this phone');return}
+ show('wait','Connecting to your Claude account…');
+ let db=null;
+ try{db=await c.use('db')}catch(e){}
+ if(!db){show('','Saved on this phone');return}
+ try{ref=db.doc('card/main')}catch(e){show('','Saved on this phone');return}
+ const late=setTimeout(()=>{if(!ready)show('wait','Saved on this phone. Can’t reach your account yet')},10000);
+ ref.onSnapshot(snap=>{
+  const d=snap.exists?fromDoc(snap.data()):null;
+  if(snap.metadata.fromCache){if(!ready&&d&&d.at>(st.at||0)&&!dirty)adopt(d);return}
+  if(!ready){
+   ready=true;clearTimeout(late);
+   if(d&&d.at>(st.at||0)&&!dirty){adopt(d);show('ok','Saved to your Claude account · '+hhmm(d.at))}
+   else if(st.at&&(!d||st.at>d.at)){dirty=true;flush()}
+   else show('ok',d?'Saved to your Claude account · '+hhmm(d.at):'Scores save to your Claude account as you go');
+   return;
+  }
+  if(snap.metadata.hasPendingWrites||dirty||busy)return;
+  if(d&&d.at>(st.at||0)){adopt(d);show('ok','Updated from another device · '+hhmm(d.at))}
+ },()=>{clearTimeout(late);ref=null;show('','Saved on this phone')});
+}
+addEventListener('online',()=>{if(dirty){clearTimeout(tmr);flush()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty){clearTimeout(tmr);flush()}});
+
+/* controls */
+$('card').addEventListener('input',e=>{
+ const el=e.target,m=el.id.match(/^s(\d)-(\d+)$/);
+ if(m){const v=el.value.replace(/\D/g,'').slice(0,2);if(v!==el.value)el.value=v;st.s[+m[1]][+m[2]]=v}
+ else if(/^n\d$/.test(el.id))st.names[+el.id[1]]=el.value;
+ else if(/^p\d$/.test(el.id))st.pubs[+el.id[1]]=el.value;
+ else return;
+ changed();
+});
+$('card').addEventListener('click',e=>{
+ const b=e.target.closest('.pick');if(!b)return;
+ setCur(+b.dataset.k);
+ $('now').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+$('players').addEventListener('click',e=>{
+ const b=e.target.closest('.st');if(!b)return;
+ const i=+b.dataset.i,d=+b.dataset.d,x=H[cur];
+ let v=num(st.s[i][cur]);
+ if(v==null)v=d>0?x.p:Math.max(0,x.p-1);
+ else if(d<0&&v===0)v=null;
+ else v=Math.max(0,Math.min(99,v+d));
+ v=v==null?'':String(v);
+ st.s[i][cur]=v;$(`s${i}-${cur}`).value=v;
+ changed();
+});
+$('prev').addEventListener('click',()=>setCur(cur-1));
+$('next').addEventListener('click',()=>setCur(cur+1));
+$('go').addEventListener('click',()=>{
+ if(cur===N-1){document.querySelector('.sheet').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
+ setCur(cur+1);
+ $('now').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+R.addEventListener('click',()=>{
+ if(undo){st=undo;undo=null;R.textContent='Clear scores';patch();changed();return}
+ if(!armed){armed=setTimeout(()=>{armed=0;R.textContent='Clear scores'},4000);R.textContent='Tap again to clear';return}
+ clearTimeout(armed);armed=0;undo=clone(st);st.s=clone(DEF.s);patch();setCur(0);changed();
+ R.textContent='Undo clear';
+ setTimeout(()=>{if(undo){undo=null;R.textContent='Clear scores'}},10000);
+});
+
+/* start */
+st=loadLocal()||clone(DEF);
+build();
+let c=-1;try{c=parseInt(localStorage.getItem(CK),10)}catch(e){}
+cur=c>=0&&c<N?c:firstOpen();
+calc();renderNow();
+connect();
+}
+</script>
+</body>
+</html>
